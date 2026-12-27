@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerebro Artificial</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:radial-gradient(circle at top,#172c4b,#070d19 65%);
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+.app{
+ max-width:500px;
+ min-height:100vh;
+ margin:auto;
+ padding:20px;
+ display:flex;
+ flex-direction:column;
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+h1{font-size:22px;color:#62caff}
+
+.status{color:#61e6a3;font-size:12px}
+
+.robot-area{
+ text-align:center;
+ padding:25px 0 15px;
+}
+
+.robot{
+ width:220px;
+ height:310px;
+ position:relative;
+ margin:auto;
+ animation:float 3s ease-in-out infinite;
+ filter:drop-shadow(0 15px 20px #0008);
+}
+
+@keyframes float{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-13px)}
+}
+
+.head{
+ position:absolute;
+ width:145px;
+ height:115px;
+ left:38px;
+ top:15px;
+ border-radius:43%;
+ background:linear-gradient(145deg,#fff,#c9d8e6 70%,#8cabc5);
+ border:3px solid #fff;
+ box-shadow:inset -7px -8px 12px #8298ae,0 0 15px #8bdcff55;
+ z-index:3;
+}
+
+.face{
+ position:absolute;
+ width:108px;
+ height:76px;
+ left:16px;
+ top:17px;
+ border-radius:45%;
+ background:linear-gradient(145deg,#071421,#101f35);
+ border:3px solid #526b83;
+ box-shadow:inset 0 0 15px #000;
+}
+
+.eyes{
+ display:flex;
+ justify-content:center;
+ gap:24px;
+ padding-top:18px;
+}
+
+.eye{
+ width:17px;
+ height:24px;
+ background:#5deaff;
+ border-radius:50%;
+ box-shadow:0 0 12px #00d9ff,0 0 22px #00bfff;
+}
+
+.smile{
+ position:absolute;
+ width:24px;
+ height:10px;
+ left:39px;
+ bottom:12px;
+ border-bottom:3px solid #70eaff;
+ border-radius:50%;
+ filter:drop-shadow(0 0 5px #00dfff);
+}
+
+.antenna{
+ position:absolute;
+ top:-12px;
+ width:9px;
+ height:32px;
+ background:linear-gradient(90deg,#26394b,#b6c8d8,#25394d);
+ border-radius:10px;
+ z-index:-1;
+}
+
+.antenna:after{
+ content:"";
+ position:absolute;
+ top:-7px;
+ left:-4px;
+ width:17px;
+ height:17px;
+ border-radius:50%;
+ background:#61eaff;
+ box-shadow:0 0 12px #00dfff,0 0 25px #00cfff;
+}
+
+.a1{left:36px;transform:rotate(-15deg)}
+.a2{right:36px;transform:rotate(15deg)}
+
+.side{
+ position:absolute;
+ width:24px;
+ height:40px;
+ top:49px;
+ background:linear-gradient(90deg,#172e47,#51bce9,#153657);
+ border:3px solid #647c91;
+ border-radius:12px;
+}
+.side.left{left:-13px}
+.side.right{right:-13px}
+
+.body{
+ position:absolute;
+ width:112px;
+ height:105px;
+ top:130px;
+ left:54px;
+ border-radius:30px 30px 24px 24px;
+ background:linear-gradient(135deg,#fff,#d5e1ed 65%,#8ca8c0);
+ border:3px solid white;
+ box-shadow:inset -7px -8px 12px #8098ad;
+}
+
+.panel{
+ position:absolute;
+ width:66px;
+ height:66px;
+ top:17px;
+ left:20px;
+ border-radius:50%;
+ background:linear-gradient(145deg,#071b32,#24649a);
+ border:5px solid #b6c8d8;
+ box-shadow:0 0 12px #00cfff77,inset 0 0 10px #00bfff;
+}
+
+.core{
+ position:absolute;
+ inset:12px;
+ border-radius:50%;
+ background:#48ddff;
+ box-shadow:0 0 15px #00dfff,0 0 25px #00bfff;
+}
+
+.arm{
+ position:absolute;
+ width:25px;
+ height:83px;
+ top:140px;
+ border-radius:15px;
+ background:linear-gradient(90deg,#fff,#c7d7e5,#fff);
+ border:2px solid #8199ae;
+}
+
+.arm.left{left:29px;transform:rotate(20deg)}
+.arm.right{right:29px;transform:rotate(-20deg)}
+
+.joint{
+ position:absolute;
+ width:28px;
+ height:28px;
+ border-radius:50%;
+ background:linear-gradient(145deg,#173956,#5bbce9,#102b47);
+ border:3px solid #91a9bb;
+}
+
+.arm.left .joint,.arm.right .joint{bottom:-10px;left:-3px}
+
+.hand{
+ position:absolute;
+ width:35px;
+ height:29px;
+ border-radius:13px;
+ background:linear-gradient(145deg,#fff,#b6c8d8);
+ border:2px solid #8299ae;
+ bottom:-30px;
+ left:-7px;
+}
+
+.legs{
+ position:absolute;
+ top:225px;
+ left:72px;
+ display:flex;
+ gap:24px;
+}
+
+.leg{
+ width:25px;
+ height:43px;
+ border-radius:12px;
+ background:linear-gradient(90deg,#fff,#c7d7e5);
+ border:2px solid #8199ae;
+}
+
+.foot{
+ width:42px;
+ height:20px;
+ margin-top:32px;
+ margin-left:-10px;
+ border-radius:13px;
+ background:linear-gradient(145deg,#fff,#c4d6e5);
+ border-bottom:6px solid #173b60;
+ box-shadow:0 0 8px #42caff55;
+}
+
+.robot-name{
+ font-size:20px;
+ font-weight:bold;
+ margin-top:5px;
+}
+
+.robot-message{
+ color:#a9c5df;
+ font-size:14px;
+ margin-top:7px;
+}
+
+.chat{
+ background:#111e32;
+ border:1px solid #294563;
+ padding:16px;
+ border-radius:18px;
+ min-height:140px;
+ margin-top:12px;
+}
+
+.message{
+ background:#1b3554;
+ padding:14px;
+ border-radius:13px;
+ font-size:14px;
+ line-height:1.5;
+}
+
+.input-area{
+ display:flex;
+ gap:8px;
+ margin-top:15px;
+}
+
+textarea{
+ flex:1;
+ min-width:0;
+ resize:none;
+ border-radius:12px;
+ background:#111e32;
+ border:1px solid #345879;
+ color:white;
+ padding:13px;
+}
+
+button{
+ border:0;
+ border-radius:12px;
+ padding:12px;
+ background:#168bea;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-top:12px;
+}
+
+.actions button{
+ background:#192d49;
+ border:1px solid #345879;
+ font-size:12px;
+}
+
+.score{
+ color:#63e8b0;
+ font-size:25px;
+}
+
+footer{
+ text-align:center;
+ padding:20px 0;
+ color:#758da8;
+ font-size:11px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<h1>🧠 Cerebro Artificial</h1>
+<span class="status">● En línea</span>
+</header>
+
+<section class="robot-area">
+
+<div class="robot">
+
+<div class="head">
+ <div class="antenna a1"></div>
+ <div class="antenna a2"></div>
+ <div class="side left"></div>
+ <div class="side right"></div>
+ <div class="face">
+  <div class="eyes">
+   <div class="eye"></div>
+   <div class="eye"></div>
+  </div>
+  <div class="smile"></div>
+ </div>
+</div>
+
+<div class="body">
+ <div class="panel"><div class="core"></div></div>
+</div>
+
+<div class="arm left"><div class="joint"></div><div class="hand"></div></div>
+<div class="arm right"><div class="joint"></div><div class="hand"></div></div>
+
+<div class="legs">
+ <div><div class="leg"></div><div class="foot"></div></div>
+ <div><div class="leg"></div><div class="foot"></div></div>
+</div>
+
+</div>
+
+<div class="robot-name">Cerebrito</div>
+<div class="robot-message">¡Hola! Estoy preparado para analizar tus ideas.</div>
+</section>
+
+<section class="chat">
+<div class="message" id="response">
+¡Escribe tu idea y comenzaremos!
+</div>
+<div id="result"></div>
+</section>
+
+<div class="input-area">
+<textarea id="idea" rows="2" placeholder="Escribe tu idea..."></textarea>
+<button onclick="analyze()">Enviar</button>
+</div>
+
+<div class="actions">
+<button onclick="improve()">✨ Mejorar idea</button>
+<button onclick="challenge()">⚖️ Buscar fallos</button>
+<button onclick="alternative()">💡 Alternativas</button>
+</div>
+
+<footer>CEREBRO ARTIFICIAL · PIENSA MÁS ALLÁ</footer>
+</div>
+
+<script>
+let currentIdea="";
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ let voice=new SpeechSynthesisUtterance(text);
+ voice.lang="es-ES";
+ voice.rate=0.95;
+ speechSynthesis.speak(voice);
+}
+
+function analyze(){
+ let idea=document.getElementById("idea").value.trim();
+ if(!idea)return alert("Escribe primero una idea.");
+
+ currentIdea=idea;
+ let score=Math.floor(Math.random()*31)+60;
+
+ document.getElementById("response").textContent=
+ "He recibido tu idea: "+idea;
+
+ document.getElementById("result").innerHTML=
+ '<p class="score">'+score+'/100</p>'+
+ '<p>Esta puntuación es provisional. Todavía no hay una IA real conectada.</p>';
+
+ speak("He recibido tu idea. Vamos a trabajar en ella.");
+}
+
+function show(text){
+ document.getElementById("response").textContent=text;
+ document.getElementById("result").innerHTML="";
+ speak(text);
+}
+
+function improve(){
+ if(!currentIdea)return alert("Escribe primero una idea.");
+ show("Para mejorarla, piensa en el problema que resuelve, sus usuarios y cómo hacerla realidad.");
+}
+
+function challenge(){
+ if(!currentIdea)return alert("Escribe primero una idea.");
+ show("Vamos a buscar puntos débiles: costes, competencia, dificultades y posibles problemas.");
+}
+
+function alternative(){
+ if(!currentIdea)return alert("Escribe primero una idea.");
+ show("Busca otras formas de conseguir el mismo objetivo. ¡Puede haber una solución mejor!");
+}
+</script>
+
+</body>
+</html>
